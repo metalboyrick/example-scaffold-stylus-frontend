@@ -5,14 +5,45 @@ import { useTheme } from "next-themes";
 import { useAccount } from "wagmi";
 import { Card } from "~~/components/Card";
 import { Address } from "~~/components/scaffold-eth";
+import { useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
 import CompassIcon from "~~/icons/CompassIcon";
 import DarkBugAntIcon from "~~/icons/DarkBugAntIcon";
 import LightBugAntIcon from "~~/icons/LightBugAntIcon";
+
+import deployedContracts from "~~/contracts/deployedContracts";
+import { useReadContract, useWriteContract } from "wagmi";
+import { parseEther } from "viem";
 
 const Home: NextPage = () => {
   const { address: connectedAddress } = useAccount();
   const { resolvedTheme } = useTheme();
   const isDarkMode = resolvedTheme === "dark";
+
+  // readContract with wagmi
+  // const { data: greeting, isLoading } = useReadContract({
+  //   abi: deployedContracts[421614]["your-contract"].abi,
+  //   address: "0x2e3dbab4166fe665029cf0745402c9fce0db93eb",
+  //   functionName: "greeting"
+  // })
+
+  // writeContractAsync with wagmi
+  // const { writeContractAsync } = useWriteContract();
+
+  // readContract with scaffold hooks
+  const { data: greeting, isLoading } = useScaffoldReadContract({
+    contractName: "your-contract",
+    functionName: "greeting",
+  });
+
+  // writeContractAsync with scaffold hooks
+  const { writeContractAsync } = useScaffoldWriteContract({
+    contractName: "your-contract",
+    // writeContractParams: {
+    //   functionName: "setGreeting",
+    //   args: ["Hello World"],
+    //   value: 100000000000000n,
+    // }
+  });
 
   return (
     <>
@@ -20,8 +51,28 @@ const Home: NextPage = () => {
         <div className="flex flex-col justify-center flex-grow">
           <div className="px-5">
             <h1 className="text-center">
-              <span className="block text-2xl mb-2">Welcome to</span>
-              <span className="block text-4xl font-bold">Scaffold-Stylus</span>
+              <span className="block text-2xl mb-2">{isLoading ? "Loading..." : greeting || "No greeting found"}</span>
+              <button
+                className="btn btn-primary"
+                onClick={async () => {
+                  // writeContractAsync with wagmi
+                  // await writeContractAsync({
+                  //   abi: deployedContracts[421614]["your-contract"].abi,
+                  //   address: "0x2e3dbab4166fe665029cf0745402c9fce0db93eb",
+                  //   functionName: "setGreeting",
+                  //   args: ["Hello World"],
+                  //   value: parseEther("0.0001"),
+                  // })
+
+                  await writeContractAsync({
+                    functionName: "setGreeting",
+                    args: ["Hello Hooks"],
+                    value: parseEther("0.0001"),
+                  });
+                }}
+              >
+                Set Greeting
+              </button>
             </h1>
             <div className="flex justify-center items-center space-x-2 my-4">
               <p className={`my-2 font-medium ${!isDarkMode ? "text-[#E3066E]" : ""}`}>Connected Address:</p>
